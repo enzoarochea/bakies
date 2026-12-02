@@ -157,7 +157,12 @@ html.lenis,html.lenis body{height:auto}
 .w{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .06em .12em;margin:0 -.06em -.12em}
 .w>span{display:inline-block;will-change:transform}
 .gs .hero-art{transition:none;will-change:transform}
-.gs .hero-art img{animation:none}
+.gs .hero-art img{animation:none;filter:none;will-change:transform,opacity}
+/* rendimiento: nada de blur/sombras repintadas mientras se anima con scroll */
+.gs .nav{backdrop-filter:none;background:color-mix(in srgb,var(--bg) 96%,transparent)}
+.gs .flavors{will-change:transform}
+.gs .flavors .card img{filter:none}
+.gs .final,.gs .story-art{will-change:transform}
 .gs .hero{position:relative;z-index:2}
 @media (min-width:961px){
   .gs .flavors{display:flex;width:max-content;gap:28px}

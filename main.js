@@ -37,11 +37,13 @@ function splitWords(el) {
 
 function initMotion() {
   gsap.registerPlugin(ScrollTrigger);
+  gsap.defaults({ force3D: true });
+  ScrollTrigger.config({ ignoreMobileResize: true });
   root.classList.add('gs');
 
   // Scroll suave
   if (window.Lenis) {
-    const lenis = new Lenis({ lerp: .09 });
+    const lenis = new Lenis({ lerp: .075, wheelMultiplier: .9, smoothWheel: true });
     lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add(t => lenis.raf(t * 1000));
     gsap.ticker.lagSmoothing(0);
@@ -56,7 +58,7 @@ function initMotion() {
   mm.add('(min-width: 0px)', () => {
     const art = document.querySelector('.hero-art');
     const fill = Math.hypot(innerWidth, innerHeight) / art.offsetWidth * 1.15;
-    gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: '+=110%', pin: true, scrub: .8 } })
+    gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: '+=110%', pin: true, scrub: 1.2, anticipatePin: 1 } })
       .to('.hero-copy', { y: -120, opacity: 0, ease: 'power2.in' }, 0)
       .to('.doodle, .sticker', { opacity: 0, scale: .4, stagger: .05 }, 0)
       .to(art, { scale: fill, ease: 'power2.in' }, 0)
@@ -74,14 +76,14 @@ function initMotion() {
   mm.add('(min-width: 961px)', () => {
     const list = document.querySelector('.flavors');
     gsap.to(list, { x: () => -(list.scrollWidth - innerWidth + 64), ease: 'none',
-      scrollTrigger: { trigger: '#sabores', start: 'top top', end: () => '+=' + list.scrollWidth, pin: true, scrub: .6, invalidateOnRefresh: true } });
-    gsap.from('.flavors .card img', { rotate: -25, scale: .7, stagger: .1, scrollTrigger: { trigger: '#sabores', start: 'top 60%', end: 'top top', scrub: true } });
+      scrollTrigger: { trigger: '#sabores', start: 'top top', end: () => '+=' + list.scrollWidth, pin: true, scrub: 1.2, anticipatePin: 1, invalidateOnRefresh: true } });
+    gsap.from('.flavors .card img', { rotate: -25, scale: .7, stagger: .1, scrollTrigger: { trigger: '#sabores', start: 'top 60%', end: 'top top', scrub: 1 } });
   });
 
   // Resto de bloques: suben con un leve giro, en tandas
   ScrollTrigger.batch('.reveal:not(.head):not(.final)', {
     start: 'top 88%',
-    onEnter: b => gsap.fromTo(b, { y: 70, opacity: 0, rotate: 1.5 }, { y: 0, opacity: 1, rotate: 0, duration: 1.1, ease: 'expo.out', stagger: .1, overwrite: true })
+    onEnter: b => gsap.fromTo(b, { y: 60, opacity: 0, rotate: 1.5 }, { y: 0, opacity: 1, rotate: 0, duration: 1.3, ease: 'expo.out', stagger: .1, overwrite: true })
   });
 
   // Números de presentaciones que cuentan
@@ -91,10 +93,10 @@ function initMotion() {
   });
 
   // Parallax de la foto de la historia
-  gsap.fromTo('.story-art', { y: 80, rotate: -6 }, { y: -80, rotate: 2, ease: 'none', scrollTrigger: { trigger: '.story', start: 'top bottom', end: 'bottom top', scrub: true } });
+  gsap.fromTo('.story-art', { y: 80, rotate: -6 }, { y: -80, rotate: 2, ease: 'none', scrollTrigger: { trigger: '.story', start: 'top bottom', end: 'bottom top', scrub: 1 } });
 
   // Bloque final: se abre como una tarjeta
-  gsap.fromTo('.final', { scale: .85, borderRadius: 80 }, { scale: 1, borderRadius: 24, ease: 'none', scrollTrigger: { trigger: '.final', start: 'top bottom', end: 'center center', scrub: true } });
+  gsap.fromTo('.final', { scale: .88 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.final', start: 'top bottom', end: 'center center', scrub: 1 } });
 }
 
 // Quiz de pedidos especiales: un paso a la vez, envía por WhatsApp
