@@ -59,17 +59,17 @@ function initMotion() {
     const art = document.querySelector('.hero-art');
     const fill = Math.hypot(innerWidth, innerHeight) / art.offsetWidth * 1.15;
     gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: '+=110%', pin: true, scrub: 1.2, anticipatePin: 1 } })
-      .to('.hero-copy', { y: -120, opacity: 0, ease: 'power2.in' }, 0)
-      .to('.doodle, .sticker', { opacity: 0, scale: .4, stagger: .05 }, 0)
-      .to(art, { scale: fill, ease: 'power2.in' }, 0)
-      .to('.hero-art img', { scale: 1.25 / fill, rotate: -12, ease: 'power2.in' }, 0)
-      .to('.hero-art img', { opacity: 0, duration: .25 }, .75);
+      .to('.hero-copy', { y: -80, opacity: 0, ease: 'power1.inOut' }, 0)
+      .to('.doodle, .sticker', { opacity: 0, scale: .6, ease: 'power1.inOut', stagger: .04 }, 0)
+      .to(art, { scale: fill, ease: 'power2.inOut' }, 0)
+      .to('.hero-art img', { scale: 1.25 / fill, rotate: -8, ease: 'power2.inOut' }, 0)
+      .to('.hero-art img', { opacity: 0, duration: .4, ease: 'power1.in' }, .6);
   });
 
   // Títulos palabra por palabra
   document.querySelectorAll('.head h2, .story h2, .final h2').forEach(h => {
     splitWords(h);
-    gsap.from(h.querySelectorAll('.w > span'), { yPercent: 110, rotate: 6, duration: 1, ease: 'expo.out', stagger: .06, scrollTrigger: { trigger: h, start: 'top 85%' } });
+    gsap.from(h.querySelectorAll('.w > span'), { yPercent: 105, duration: 1.2, ease: 'power4.out', stagger: .045, scrollTrigger: { trigger: h, start: 'top 85%' } });
   });
 
   // Sabores: galería horizontal fijada en escritorio, entrada escalonada en móvil
@@ -77,23 +77,23 @@ function initMotion() {
     const list = document.querySelector('.flavors');
     gsap.to(list, { x: () => -(list.scrollWidth - innerWidth + 64), ease: 'none',
       scrollTrigger: { trigger: '#sabores', start: 'top top', end: () => '+=' + list.scrollWidth, pin: true, scrub: 1.2, anticipatePin: 1, invalidateOnRefresh: true } });
-    gsap.from('.flavors .card img', { rotate: -25, scale: .7, stagger: .1, scrollTrigger: { trigger: '#sabores', start: 'top 60%', end: 'top top', scrub: 1 } });
+    gsap.from('.flavors .card img', { rotate: -10, scale: .85, ease: 'power2.out', stagger: .08, scrollTrigger: { trigger: '#sabores', start: 'top 60%', end: 'top top', scrub: 1 } });
   });
 
   // Resto de bloques: suben con un leve giro, en tandas
   ScrollTrigger.batch('.reveal:not(.head):not(.final)', {
     start: 'top 88%',
-    onEnter: b => gsap.fromTo(b, { y: 60, opacity: 0, rotate: 1.5 }, { y: 0, opacity: 1, rotate: 0, duration: 1.3, ease: 'expo.out', stagger: .1, overwrite: true })
+    onEnter: b => gsap.fromTo(b, { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 1.4, ease: 'power3.out', stagger: .08, overwrite: true })
   });
 
   // Números de presentaciones que cuentan
   document.querySelectorAll('.pack b').forEach(b => {
     const n = { v: 0 }, end = +b.textContent;
-    gsap.to(n, { v: end, duration: 1.2, ease: 'power3.out', scrollTrigger: { trigger: b, start: 'top 85%' }, onUpdate: () => b.textContent = Math.round(n.v) });
+    gsap.to(n, { v: end, duration: 1.6, ease: 'power2.out', scrollTrigger: { trigger: b, start: 'top 85%' }, onUpdate: () => b.textContent = Math.round(n.v) });
   });
 
   // Parallax de la foto de la historia
-  gsap.fromTo('.story-art', { y: 80, rotate: -6 }, { y: -80, rotate: 2, ease: 'none', scrollTrigger: { trigger: '.story', start: 'top bottom', end: 'bottom top', scrub: 1 } });
+  gsap.fromTo('.story-art', { y: 60, rotate: -3 }, { y: -60, rotate: 1, ease: 'none', scrollTrigger: { trigger: '.story', start: 'top bottom', end: 'bottom top', scrub: 1 } });
 
   // Bloque final: se abre como una tarjeta
   gsap.fromTo('.final', { scale: .88 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.final', start: 'top bottom', end: 'center center', scrub: 1 } });
