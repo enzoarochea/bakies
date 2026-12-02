@@ -1,0 +1,137 @@
+const root = document.documentElement;
+root.classList.add('js');
+
+document.querySelector('.theme').addEventListener('click', () => {
+  const t = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  root.dataset.theme = t;
+  try { localStorage.setItem('theme', t); } catch (e) {}
+});
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const motion = !reduce && window.gsap && window.ScrollTrigger;
+
+if (motion) initMotion();
+else {
+  // Sin GSAP (CDN caído) o con reduced-motion: revelado simple
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }), { threshold: .15 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+}
+
+// Envuelve cada palabra en una máscara para revelarla desde abajo
+function splitWords(el) {
+  [...el.childNodes].forEach(n => {
+    if (n.nodeType === 1) return splitWords(n);
+    if (n.nodeType !== 3 || !n.textContent.trim()) return;
+    const frag = document.createDocumentFragment();
+    n.textContent.split(/(\s+)/).forEach(w => {
+      if (!w) return;
+      if (/^\s+$/.test(w)) return frag.append(w);
+      const o = document.createElement('span'), i = document.createElement('span');
+      o.className = 'w'; i.textContent = w; o.append(i); frag.append(o);
+    });
+    n.replaceWith(frag);
+  });
+}
+
+function initMotion() {
+  gsap.registerPlugin(ScrollTrigger);
+  root.classList.add('gs');
+
+  // Scroll suave
+  if (window.Lenis) {
+    const lenis = new Lenis({ lerp: .09 });
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add(t => lenis.raf(t * 1000));
+    gsap.ticker.lagSmoothing(0);
+    document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+      const t = a.getAttribute('href').length > 1 && document.querySelector(a.getAttribute('href'));
+      e.preventDefault(); lenis.scrollTo(t || 0, { offset: -72 });
+    }));
+  }
+
+  // Hero: al bajar, el círculo crece hasta llenar la pantalla y empalma con la cinta vino
+  const mm = gsap.matchMedia();
+  mm.add('(min-width: 0px)', () => {
+    const art = document.querySelector('.hero-art');
+    const fill = Math.hypot(innerWidth, innerHeight) / art.offsetWidth * 1.15;
+    gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: '+=110%', pin: true, scrub: .8 } })
+      .to('.hero-copy', { y: -120, opacity: 0, ease: 'power2.in' }, 0)
+      .to('.doodle, .sticker', { opacity: 0, scale: .4, stagger: .05 }, 0)
+      .to(art, { scale: fill, ease: 'power2.in' }, 0)
+      .to('.hero-art img', { scale: 1.25 / fill, rotate: -12, ease: 'power2.in' }, 0)
+      .to('.hero-art img', { opacity: 0, duration: .25 }, .75);
+  });
+
+  // Títulos palabra por palabra
+  document.querySelectorAll('.head h2, .story h2, .final h2').forEach(h => {
+    splitWords(h);
+    gsap.from(h.querySelectorAll('.w > span'), { yPercent: 110, rotate: 6, duration: 1, ease: 'expo.out', stagger: .06, scrollTrigger: { trigger: h, start: 'top 85%' } });
+  });
+
+  // Sabores: galería horizontal fijada en escritorio, entrada escalonada en móvil
+  mm.add('(min-width: 961px)', () => {
+    const list = document.querySelector('.flavors');
+    gsap.to(list, { x: () => -(list.scrollWidth - innerWidth + 64), ease: 'none',
+      scrollTrigger: { trigger: '#sabores', start: 'top top', end: () => '+=' + list.scrollWidth, pin: true, scrub: .6, invalidateOnRefresh: true } });
+    gsap.from('.flavors .card img', { rotate: -25, scale: .7, stagger: .1, scrollTrigger: { trigger: '#sabores', start: 'top 60%', end: 'top top', scrub: true } });
+  });
+
+  // Resto de bloques: suben con un leve giro, en tandas
+  ScrollTrigger.batch('.reveal:not(.head):not(.final)', {
+    start: 'top 88%',
+    onEnter: b => gsap.fromTo(b, { y: 70, opacity: 0, rotate: 1.5 }, { y: 0, opacity: 1, rotate: 0, duration: 1.1, ease: 'expo.out', stagger: .1, overwrite: true })
+  });
+
+  // Números de presentaciones que cuentan
+  document.querySelectorAll('.pack b').forEach(b => {
+    const n = { v: 0 }, end = +b.textContent;
+    gsap.to(n, { v: end, duration: 1.2, ease: 'power3.out', scrollTrigger: { trigger: b, start: 'top 85%' }, onUpdate: () => b.textContent = Math.round(n.v) });
+  });
+
+  // Parallax de la foto de la historia
+  gsap.fromTo('.story-art', { y: 80, rotate: -6 }, { y: -80, rotate: 2, ease: 'none', scrollTrigger: { trigger: '.story', start: 'top bottom', end: 'bottom top', scrub: true } });
+
+  // Bloque final: se abre como una tarjeta
+  gsap.fromTo('.final', { scale: .85, borderRadius: 80 }, { scale: 1, borderRadius: 24, ease: 'none', scrollTrigger: { trigger: '.final', start: 'top bottom', end: 'center center', scrub: true } });
+}
+
+// Quiz de pedidos especiales: un paso a la vez, envía por WhatsApp
+const form = document.querySelector('.quiz');
+const steps = [...form.querySelectorAll('.q')];
+const bar = form.querySelector('.progress i');
+const count = form.querySelector('.step-count');
+const err = form.querySelector('.error');
+let step = 1;
+
+function show(n, focus = true) {
+  step = n;
+  form.dataset.step = n;
+  steps.forEach(s => s.classList.toggle('active', +s.dataset.step === n));
+  bar.style.transform = `scaleX(${n / 3})`;
+  count.textContent = `Paso ${n} de 3`;
+  err.textContent = '';
+  if (focus) steps[n - 1].querySelector('input').focus({ preventScroll: true });
+}
+show(1, false);
+
+form.addEventListener('change', e => {
+  if (e.target.type === 'radio' && step < 3) setTimeout(() => show(step + 1), 250);
+});
+form.querySelector('.back').addEventListener('click', () => step > 1 && show(step - 1));
+
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  for (const s of steps) {
+    const bad = [...s.querySelectorAll('input')].find(i => !i.checkValidity());
+    if (bad) {
+      show(+s.dataset.step);
+      err.textContent = bad.type === 'checkbox' ? 'Acepta el aviso de privacidad para continuar.' : 'Completa este paso para continuar.';
+      return;
+    }
+  }
+  const d = new FormData(form);
+  const msg = `Hola Bakies! Quiero un pedido especial.\n• Tipo: ${d.get('tipo')}\n• Cantidad: ${d.get('cantidad')}\n• Fecha: ${d.get('fecha') || 'por definir'}\n• Nombre: ${d.get('nombre')}\n• Contacto: ${d.get('contacto')}`;
+  window.open('https://wa.me/50254138810?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+});

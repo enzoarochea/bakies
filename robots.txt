@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://PENDIENTE-dominio/sitemap.xml
