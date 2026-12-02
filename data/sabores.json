@@ -1,0 +1,8 @@
+{
+  "galletas": [
+    { "nombre": "Apple pie", "descripcion": "Manzana caramelizada y canela sobre una galleta suave.", "foto": "img/apple.webp", "disponible": true },
+    { "nombre": "Pumpkin", "descripcion": "Calabaza especiada con glaseado cremoso.", "foto": "img/pumpkin.webp", "disponible": true },
+    { "nombre": "Ginger", "descripcion": "Jengibre cálido con hilos de glaseado.", "foto": "img/ginger.webp", "disponible": true },
+    { "nombre": "Cheesecake", "descripcion": "Chispas de colores y trozos de chocolate blanco.", "foto": "img/cheese.webp", "disponible": true }
+  ]
+}

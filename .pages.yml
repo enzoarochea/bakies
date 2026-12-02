@@ -1,0 +1,37 @@
+# Panel de Bakies (Pages CMS). Entra en https://app.pagescms.org con tu cuenta de GitHub.
+media:
+  input: img
+  output: img
+content:
+  - name: galletas
+    label: "🍪 Galletas"
+    type: file
+    path: data/sabores.json
+    format: json
+    fields:
+      - name: galletas
+        label: "Galletas de la página"
+        description: "Usa «Add an entry» para agregar una galleta. Arrastra para cambiar el orden en que salen en la página."
+        type: object
+        list: true
+        fields:
+          - name: nombre
+            label: "Nombre de la galleta"
+            description: "Ejemplo: Red velvet"
+            type: string
+            required: true
+          - name: descripcion
+            label: "Descripción corta"
+            description: "Una frase sobre su sabor. Máximo unas 12 palabras."
+            type: string
+            required: true
+          - name: foto
+            label: "Foto"
+            description: "Ideal: la galleta sola, cuadrada, con fondo limpio."
+            type: image
+            required: true
+          - name: disponible
+            label: "¿Disponible ahora?"
+            description: "Apágalo para ocultarla de la página sin borrarla."
+            type: boolean
+            default: true

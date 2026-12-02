@@ -10,8 +10,27 @@ document.querySelector('.theme').addEventListener('click', () => {
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const motion = !reduce && window.gsap && window.ScrollTrigger;
 
-if (motion) initMotion();
-else {
+// Galletas desde data/sabores.json (editable en el panel); si falla, quedan las del HTML
+async function loadFlavors() {
+  try {
+    const r = await fetch('data/sabores.json', { cache: 'no-cache' });
+    const items = ((await r.json()).galletas || []).filter(g => g.nombre && g.disponible !== false);
+    if (!items.length) return;
+    document.querySelector('.flavors').replaceChildren(...items.map(g => {
+      const li = document.createElement('li'); li.className = 'card reveal';
+      if (g.foto) { const img = new Image(); img.src = g.foto; img.alt = 'Galleta ' + g.nombre; img.loading = 'lazy'; li.append(img); }
+      const h = document.createElement('h3'); h.textContent = g.nombre;
+      const p = document.createElement('p'); p.textContent = g.descripcion || '';
+      const a = document.createElement('a'); a.className = 'btn small'; a.textContent = 'Pedir esta';
+      a.href = 'https://wa.me/50254138810?text=' + encodeURIComponent('Hola Bakies! Quiero pedir galletas de ' + g.nombre);
+      a.target = '_blank'; a.rel = 'noopener';
+      li.append(h, p, a); return li;
+    }));
+  } catch (e) {}
+}
+
+loadFlavors().then(() => motion ? initMotion() : revealFallback());
+function revealFallback() {
   // Sin GSAP (CDN caído) o con reduced-motion: revelado simple
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
