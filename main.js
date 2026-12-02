@@ -53,17 +53,28 @@ function initMotion() {
     }));
   }
 
-  // Hero: al bajar, el círculo crece hasta llenar la pantalla y empalma con la cinta vino
+  // Hero: entrada al cargar + parallax ligero al bajar (sin fijar la página)
   const mm = gsap.matchMedia();
-  mm.add('(min-width: 0px)', () => {
-    const art = document.querySelector('.hero-art');
-    const fill = Math.hypot(innerWidth, innerHeight) / art.offsetWidth * 1.15;
-    gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: '+=110%', pin: true, scrub: 1.2, anticipatePin: 1 } })
-      .to('.hero-copy', { y: -80, opacity: 0, ease: 'power1.inOut' }, 0)
-      .to('.doodle, .sticker', { opacity: 0, scale: .6, ease: 'power1.inOut', stagger: .04 }, 0)
-      .to(art, { scale: fill, ease: 'power2.inOut' }, 0)
-      .to('.hero-art img', { scale: 1.25 / fill, rotate: -8, ease: 'power2.inOut' }, 0)
-      .to('.hero-art img', { opacity: 0, duration: .4, ease: 'power1.in' }, .6);
+  const art = document.querySelector('.hero-art'), cookie = art.querySelector('img');
+  const h1 = document.querySelector('.hero h1');
+  splitWords(h1);
+  gsap.timeline({ defaults: { ease: 'power4.out' } })
+    .from(art, { scale: .7, opacity: 0, duration: 1.4 }, 0)
+    .from(cookie, { y: -60, rotate: -30, scale: .8, opacity: 0, duration: 1.6 }, .15)
+    .from(h1.querySelectorAll('.w > span'), { yPercent: 105, duration: 1.2, stagger: .05 }, .1)
+    .from('.hero-copy > :not(h1)', { y: 24, opacity: 0, duration: 1, stagger: .08 }, .4)
+    .from('.doodle, .sticker', { scale: 0, opacity: 0, duration: .9, ease: 'back.out(2)', stagger: .06 }, .7);
+  gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: .6 } })
+    .to(art, { yPercent: 18, scale: .92, ease: 'none' }, 0)
+    .to(cookie, { rotate: 25, ease: 'none' }, 0)
+    .to('.hero-copy', { yPercent: -10, ease: 'none' }, 0)
+    .to('.sticker', { rotate: 40, ease: 'none' }, 0);
+  // Escritorio: la galleta sigue suavemente al cursor
+  mm.add('(hover: hover) and (min-width: 961px)', () => {
+    const x = gsap.quickTo(cookie, 'x', { duration: .8, ease: 'power3' }), y = gsap.quickTo(cookie, 'y', { duration: .8, ease: 'power3' });
+    const move = e => { x((e.clientX / innerWidth - .5) * 30); y((e.clientY / innerHeight - .5) * 30); };
+    addEventListener('pointermove', move);
+    return () => removeEventListener('pointermove', move);
   });
 
   // Títulos palabra por palabra

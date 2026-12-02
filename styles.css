@@ -161,6 +161,7 @@ html.lenis,html.lenis body{height:auto}
 /* rendimiento: nada de blur/sombras repintadas mientras se anima con scroll */
 .gs .nav{backdrop-filter:none;background:color-mix(in srgb,var(--bg) 96%,transparent)}
 .gs .flavors{will-change:transform}
+.gs .title span{animation:none}
 .gs .flavors .card img{filter:none}
 .gs .final,.gs .story-art{will-change:transform}
 .gs .hero{position:relative;z-index:2}
